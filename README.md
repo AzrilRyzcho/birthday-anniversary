@@ -26,8 +26,6 @@ Birthday-UwU/
 ├── css/
 │   └── style.css       # Seluruh styling, animasi & tema pastel
 ├── js/
-│   ├── script.js       # Router halaman, musik persisten, modal & efek
-│   ├── gallery.js      # Inisialisasi galeri
-│   └── reasons.js      # Inisialisasi lightbox & auto-scroll
+│   └── script.js       # Router halaman, musik persisten, modal & efek
 ├── assets/             # GIF animasi & lagu latar (music.mp3)
 └── photos/             # Foto-foto kenangan
