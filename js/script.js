@@ -322,6 +322,7 @@
     }
 
     function onKeyDown(e) {
+      if (e.target.closest('textarea')) return;
       if (e.key === 'ArrowRight') goNext();
       if (e.key === 'ArrowLeft') goPrev();
     }
@@ -529,6 +530,7 @@ Happy birthday, my girl. Here's to you and our forever. 🎂🥂💖`;
 
   let typeTimer = null;
   let fireConfettiFn = null;
+  let confettiFrameId = null;
 
   function initLetter() {
     clearTimeout(typeTimer);
@@ -620,7 +622,7 @@ Happy birthday, my girl. Here's to you and our forever. 🎂🥂💖`;
 
         confettiFrames++;
         if (confettiFrames < maxConfettiFrames) {
-          requestAnimationFrame(animateConfetti);
+          confettiFrameId = requestAnimationFrame(animateConfetti);
         } else {
           confettiActive = false;
           ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -628,6 +630,7 @@ Happy birthday, my girl. Here's to you and our forever. 🎂🥂💖`;
       }
 
       fireConfettiFn = function () {
+        cancelAnimationFrame(confettiFrameId);
         createConfetti();
         confettiActive = true;
         confettiFrames = 0;
@@ -687,12 +690,6 @@ Happy birthday, my girl. Here's to you and our forever. 🎂🥂💖`;
     }
   }
 
-  // Expose global initializer functions so gallery.js / reasons.js can safely delegate
-  window.initGallery = initGallery;
-  window.initReasons = initReasons;
-  window.initLetter = initLetter;
-  window.initCurrentPage = initCurrentPage;
-
   // Run initial page setup
   initCurrentPage();
 
@@ -700,6 +697,10 @@ Happy birthday, my girl. Here's to you and our forever. 🎂🥂💖`;
      6. SEAMLESS SPA PAGE NAVIGATION (No Page Reload = Music Never Stops!)
   ================================================================= */
   let isNavigating = false;
+
+  function getCurrentFile() {
+    return window.location.pathname.split('/').pop() || 'index.html';
+  }
 
   async function navigateTo(url, pushState = true) {
     if (isNavigating) return;
@@ -734,15 +735,13 @@ Happy birthday, my girl. Here's to you and our forever. 🎂🥂💖`;
           currentPage.replaceWith(newPage);
         }
 
-        // 4. Update Footer (ada di letter.html)
-        const newFooter = doc.querySelector('footer');
-        const currentFooter = document.querySelector('footer');
-        if (newFooter) {
-          if (currentFooter) currentFooter.replaceWith(newFooter);
-          else document.body.appendChild(newFooter);
-        } else if (currentFooter) {
-          currentFooter.remove();
-        }
+        // 4. Update elemen di luar .page: footer (letter.html) & lightbox (reasons.html)
+        ['footer', '.lightbox-overlay'].forEach((selector) => {
+          const newEl = doc.querySelector(selector);
+          const currentEl = document.querySelector(selector);
+          if (currentEl) currentEl.remove();
+          if (newEl) document.body.appendChild(newEl);
+        });
 
         // 5. Update Canvas jika ada di halaman target
         const newCanvas = doc.getElementById('confetti-canvas');
@@ -769,6 +768,9 @@ Happy birthday, my girl. Here's to you and our forever. 🎂🥂💖`;
         document.body.classList.remove('blur-in-start');
 
         isNavigating = false;
+
+        // Back/Forward yang ditekan saat transisi tadi diabaikan, jadi susul di sini
+        if (getCurrentFile() !== url) navigateTo(getCurrentFile(), false);
       }, 350);
 
     } catch (err) {
@@ -791,9 +793,8 @@ Happy birthday, my girl. Here's to you and our forever. 🎂🥂💖`;
   });
 
   // Handle tombol Back / Forward di browser
-  window.addEventListener('popstate', (e) => {
-    const currentFile = window.location.pathname.split('/').pop() || 'index.html';
-    navigateTo(currentFile, false);
+  window.addEventListener('popstate', () => {
+    navigateTo(getCurrentFile(), false);
   });
 
   // Initial smooth blur-in removal
