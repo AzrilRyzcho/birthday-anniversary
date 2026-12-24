@@ -1,7 +1,23 @@
+/* ================================================================
+   BIRTHDAY UWU — MAIN JAVASCRIPT & SEAMLESS SPA ROUTER
+   ----------------------------------------------------------------
+   Fitur Utama:
+   1. Persistent Continuous Background Music (TIDAK AKAN MATI / PUTUS)
+   2. Seamless SPA Page Transition (Tanpa Reload Browser)
+   3. Her Little Note (Modal Catatan Tersimpan di LocalStorage)
+   4. Global Interactive Click Heart Burst
+   5. Floating Hearts & Ambient Particles
+   6. Polaroid Gallery Slideshow (Swipe, Tap, Keyboard, Mini Hearts)
+   7. Hanging Photo Lightbox, Reasons Search & Auto-Scroll
+   8. Birthday Letter Typewriter, Canvas Confetti & Love Reaction Toast
+================================================================= */
+
 (function () {
   'use strict';
 
-  // PERSISTENT BACKGROUND MUSIC
+  /* ================================================================
+     1. PERSISTENT BACKGROUND MUSIC (Zero Interruption)
+  ================================================================= */
   const MUSIC_STORAGE_KEY = 'bgMusicState';
 
   let bgMusic = document.getElementById('bgMusic');
@@ -22,15 +38,17 @@
     musicBtn = document.createElement('button');
     musicBtn.id = 'musicBtn';
     musicBtn.className = 'music-btn';
-    musicBtn.innerHTML = '<span class="music-label">Putar lagu</span>';
+    musicBtn.setAttribute('aria-label', 'play music');
+    musicBtn.title = 'Play our song 🎵';
+    musicBtn.innerHTML = '<span class="music-icon">🎵</span>';
     document.body.appendChild(musicBtn);
   }
 
-  const musicLabel = musicBtn.querySelector('.music-label');
+  const musicIcon = musicBtn.querySelector('.music-icon');
   let noteInterval = null;
 
   function spawnMusicNote() {
-    const notes = ['♪', '♫'];
+    const notes = ['🎵', '🎶', '💫', '✨', '💖'];
     const note = document.createElement('span');
     note.className = 'music-note';
     note.textContent = notes[Math.floor(Math.random() * notes.length)];
@@ -41,7 +59,7 @@
 
   function setMusicUI(isPlaying) {
     musicBtn.classList.toggle('playing', isPlaying);
-    musicLabel.textContent = isPlaying ? 'Jeda lagu' : 'Putar lagu';
+    musicIcon.textContent = isPlaying ? '🎶' : '🎵';
     clearInterval(noteInterval);
     if (isPlaying) noteInterval = setInterval(spawnMusicNote, 600);
   }
@@ -91,8 +109,10 @@
 
   window.addEventListener('beforeunload', saveMusicState);
 
-  // GLOBAL INTERACTIVE CLICK HEART BURST
-  const burstHearts = ['♥', '♡'];
+  /* ================================================================
+     2. GLOBAL INTERACTIVE CLICK HEART BURST
+  ================================================================= */
+  const burstHearts = ['💖', '💕', '✨', '🩷', '💙', '🌸', '💫'];
   document.addEventListener('pointerdown', (e) => {
     if (e.target.closest('input') || e.target.closest('textarea') || e.target.closest('button')) return;
     const count = 3;
@@ -110,7 +130,9 @@
     }
   });
 
-  // HER LITTLE NOTE — Persistent Note Modal
+  /* ================================================================
+     3. HER LITTLE NOTE — Persistent Note Modal
+  ================================================================= */
   const NOTE_STORAGE_KEY = 'gfNoteContent';
 
   let noteBtn = document.getElementById('noteBtn');
@@ -118,7 +140,9 @@
     noteBtn = document.createElement('button');
     noteBtn.id = 'noteBtn';
     noteBtn.className = 'note-btn';
-    noteBtn.textContent = 'Tulis catatan';
+    noteBtn.setAttribute('aria-label', 'write a little note');
+    noteBtn.title = 'Tulis catatan kecil 💌';
+    noteBtn.innerHTML = '<span class="note-icon">📝</span>';
     document.body.appendChild(noteBtn);
   }
 
@@ -129,11 +153,11 @@
     noteOverlay.className = 'note-overlay';
     noteOverlay.innerHTML = `
       <div class="note-paper" id="notePaper">
-        <button class="note-close" id="noteClose" aria-label="Tutup catatan">✕</button>
-        <h3 class="note-title">giliran kamu yang nulis</h3>
-        <p class="note-hint">Catatan ini cuma tersimpan di browser kamu.</p>
-        <textarea id="noteTextarea" class="note-textarea" placeholder="aku mau bilang..."></textarea>
-        <span class="note-saved" id="noteSaved">Tersimpan</span>
+        <button class="note-close" id="noteClose" aria-label="close note">✕</button>
+        <h3 class="note-title">just for you to fill in 💌</h3>
+        <p class="note-hint">Tulis apa aja yang mau kamu sampaikan, harapan, atau wishlist kita ke depannya~ ✨</p>
+        <textarea id="noteTextarea" class="note-textarea" placeholder="Dear... aku mau bilang..."></textarea>
+        <span class="note-saved" id="noteSaved">Saved ✓</span>
       </div>
     `;
     document.body.appendChild(noteOverlay);
@@ -178,25 +202,49 @@
     });
   }
 
-  // PAGE INITIALIZERS
+  /* ================================================================
+     4. FLOATING HEARTS & STARS BACKGROUND
+  ================================================================= */
+  const floatingBg = document.getElementById('floating-bg');
+  const floatEmojis = ['💖', '✨', '🩷', '💫', '💙', '💜', '🌸'];
 
-  // GALLERY PAGE SLIDESHOW
+  if (floatingBg && !window._floatyIntervalStarted) {
+    window._floatyIntervalStarted = true;
+    function spawnFloaty() {
+      const el = document.createElement('div');
+      el.className = 'floaty';
+      el.textContent = floatEmojis[Math.floor(Math.random() * floatEmojis.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.fontSize = (16 + Math.random() * 18) + 'px';
+      const duration = 7 + Math.random() * 7;
+      el.style.animationDuration = duration + 's';
+      floatingBg.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000);
+    }
+    setInterval(spawnFloaty, 650);
+  }
+
+  /* ================================================================
+     5. PAGE INITIALIZERS
+  ================================================================= */
+
+  // ── A. GALLERY PAGE SLIDESHOW ──────────────────────────────────
   const galleryPhotos = [
     {
       src: "photos/photo1.jpg",
-      caption: "[foto 1: tulis kalian lagi di mana waktu itu]"
+      caption: "Thank you for being a part of my life... every day with you feels like a gift."
     },
     {
       src: "photos/photo2.jpg",
-      caption: "[foto 2: tulis hal kecil yang cuma kalian berdua paham]"
+      caption: "I hope that on this special day, you are surrounded by happiness and love."
     },
     {
       src: "photos/photo3.jpg",
-      caption: "[foto 3: tulis kenapa foto ini bikin ketawa]"
+      caption: "Every laugh, every hug, every little moment with you means the world to me."
     },
     {
       src: "photos/photo4.jpg",
-      caption: "[foto 4: tulis rencana kalian berikutnya]"
+      caption: "Here's to many more birthdays, adventures, and memories together, my love."
     }
   ];
 
@@ -237,7 +285,7 @@
         photoEl.src = data.src;
         photoEl.alt = "memory " + (currentIndex + 1);
         captionEl.textContent = data.caption;
-        if (counterEl) counterEl.textContent = `foto ${currentIndex + 1} dari ${galleryPhotos.length}`;
+        if (counterEl) counterEl.textContent = `photo ${currentIndex + 1} of ${galleryPhotos.length}`;
         polaroidEl.style.setProperty('--tilt', tilts[currentIndex % tilts.length]);
 
         if (dotsWrap) {
@@ -305,7 +353,7 @@
 
       const heart = document.createElement('span');
       heart.className = 'mini-heart';
-      heart.textContent = '♥';
+      heart.textContent = ['💖', '💕', '✨', '🩷'][Math.floor(Math.random() * 4)];
       heart.style.left = x + 'px';
       heart.style.top = y + 'px';
       polaroidEl.appendChild(heart);
@@ -324,7 +372,7 @@
     };
   }
 
-  // REASONS PAGE (Lightbox, Search, Auto-scroll)
+  // ── B. REASONS PAGE (Lightbox, Search, Auto-scroll) ───────────
   let reasonsInterval = null;
   let reasonsCleanup = null;
 
@@ -391,7 +439,7 @@
           li.classList.toggle('loved');
           const heart = document.createElement('span');
           heart.className = 'burst-heart';
-          heart.textContent = li.classList.contains('loved') ? '♥' : '♡';
+          heart.textContent = li.classList.contains('loved') ? '💖' : '🤍';
           heart.style.left = (e.clientX || 200) + 'px';
           heart.style.top = (e.clientY || 200) + 'px';
           heart.style.fontSize = '22px';
@@ -428,8 +476,18 @@
       if (toggleScrollBtn) {
         toggleScrollBtn.addEventListener('click', () => {
           isUserPaused = !isUserPaused;
-          toggleScrollBtn.textContent = isUserPaused ? 'Lanjut gulir' : 'Jeda gulir';
-          if (!isUserPaused) isTempPaused = false;
+          const icon = toggleScrollBtn.querySelector('.scroll-state-icon');
+          const text = toggleScrollBtn.querySelector('.scroll-state-text');
+          if (isUserPaused) {
+            if (icon) icon.textContent = '▶️';
+            if (text) text.textContent = 'Play Scroll';
+            toggleScrollBtn.style.opacity = '0.7';
+          } else {
+            if (icon) icon.textContent = '⏸️';
+            if (text) text.textContent = 'Auto Scroll';
+            toggleScrollBtn.style.opacity = '1';
+            isTempPaused = false;
+          }
         });
       }
 
@@ -456,17 +514,19 @@
     }
   }
 
-  // LETTER PAGE (Typewriter, Confetti, Toast)
+  // ── C. LETTER PAGE (Typewriter, Confetti, Toast) ──────────────
   const letterMessage =
-`Sayang,
+`My love,
 
-Selamat ulang tahun yang ke-[umur].
+Happy birthday to the most wonderful person I know. I don't think words can fully capture how grateful I am to have you in my life, but I'm going to try anyway.
 
-Aku masih ingat waktu [kejadian awal kalian kenal]. Waktu itu aku mikir [yang kamu pikirkan soal dia].
+You make every ordinary day feel special just by being in it. Your smile, your laugh, the way you care about everyone around you... it all makes me fall for you more every single day.
 
-Tahun ini yang paling aku ingat, kamu [satu hal nyata yang dia lakukan buat kamu]. Makasih ya.
+I hope this year brings you every single thing you've been hoping for, and so much more. I promise to be right beside you for all of it — the big moments and the tiny, quiet ones too.
 
-Habis ini aku mau kita [rencana berdua]. Nanti aku yang atur.`;
+Thank you for being exactly who you are. I love you more than words can say.
+
+Happy birthday, my girl. Here's to you and our forever. 🎂🥂💖`;
 
   let typeTimer = null;
   let fireConfettiFn = null;
@@ -505,7 +565,7 @@ Habis ini aku mau kita [rencana berdua]. Nanti aku yang atur.`;
     if (canvas) {
       const ctx = canvas.getContext('2d');
       let confettiPieces = [];
-      const confettiColors = ['#b3234f', '#f2a7bd', '#a9c9dc', '#f3cf6b', '#2b2622'];
+      const confettiColors = ['#ff70a6', '#ff9fc7', '#d6ecff', '#a8d8ff', '#e6d9ff', '#ffd4e5', '#ffffff', '#ffd166'];
 
       function resizeCanvas() {
         canvas.width = window.innerWidth;
@@ -619,7 +679,7 @@ Habis ini aku mau kita [rencana berdua]. Nanti aku yang atur.`;
     }
   }
 
-  // MASTER INIT DETECTOR
+  // ── D. MASTER INIT DETECTOR ────────────────────────────────────
   function initCurrentPage() {
     if (document.getElementById('gallery')) {
       initGallery();
@@ -633,7 +693,9 @@ Habis ini aku mau kita [rencana berdua]. Nanti aku yang atur.`;
   // Run initial page setup
   initCurrentPage();
 
-  // SEAMLESS SPA PAGE NAVIGATION
+  /* ================================================================
+     6. SEAMLESS SPA PAGE NAVIGATION (No Page Reload = Music Never Stops!)
+  ================================================================= */
   let isNavigating = false;
 
   function getCurrentFile() {
